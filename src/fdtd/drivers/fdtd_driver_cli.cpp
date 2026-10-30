@@ -233,8 +233,9 @@ namespace fdtd::drivers
         return usage.str();
     }
 
-    // Build the simulation, run it, writing the snapshots as they come, then write the probes.
-    void run_cli(const CliOptions &options, std::ostream &log)
+    // Build the simulation of the options: the grid, the boundary, the backend, the pulses and
+    // the probes.
+    TMz::Simulation make_simulation(const CliOptions &options)
     {
         TMz::Simulation::Options simOptions;
         simOptions.dx = FloatType(options.dx);
@@ -261,6 +262,14 @@ namespace fdtd::drivers
         for (const ProbeSpec &probe : options.probes) {
             sim.add_probe(probe.i, probe.j, TMz::Component::Ez);
         }
+        return sim;
+    }
+
+    // Build the simulation, run it, writing the snapshots as they come, then write the probes.
+    void run_cli(const CliOptions &options, std::ostream &log)
+    {
+        TMz::Simulation sim = make_simulation(options);
+        const std::size_t ny = options.ny > 0 ? options.ny : options.nx;
 
         std::filesystem::create_directories(options.output);
         log << "grid ";

@@ -22,6 +22,7 @@
 
 #include "fdtd/TMz/fdtd_tmz_backend.h"
 #include "fdtd/TMz/fdtd_tmz_boundary.h"
+#include "fdtd/TMz/fdtd_tmz_simulation.h"
 
 #include <cstddef>
 #include <filesystem>
@@ -141,6 +142,20 @@ namespace fdtd
          * @return The text, ending in a newline.
          */
         std::string cli_usage(std::string_view program);
+
+        /**
+         * Build the simulation of the options, not yet run.
+         *
+         * Sets the grid, the cell size, the Courant number, the boundary, the backend, a
+         * Gaussian Ez source per pulse (or one of width 30 at the centre when there is none) and
+         * an Ez probe per probe, in order, so probe k has id k. The steps, the snapshots and the
+         * output directory are left to the caller.
+         *
+         * @param options Settings of the run.
+         * @return The simulation at step zero.
+         * @throws std::invalid_argument On settings the simulation rejects.
+         */
+        TMz::Simulation make_simulation(const CliOptions &options);
 
         /**
          * Run a simulation and write its probe CSV files and snapshots.

@@ -162,6 +162,33 @@ TEST_CASE("Driver rejects bad arguments", "[unit][driver]")
     CHECK_THROWS_AS(parse({"stray"}), std::invalid_argument);
 }
 
+// Verify that the simulation of the options has their grid, time step, sources and probes, with
+// a centre pulse when none is given, a square grid when ny is not, and a bad probe rejected.
+TEST_CASE("Driver makes the simulation of the options", "[unit][driver]")
+{
+    const auto options = parse({"--nx", "40", "--ny", "30", "--dx", "2e-3", "--courant", "0.5",
+                                "--pulse", "10,10", "--pulse", "20,15,12", "--probe", "5,5",
+                                "--boundary", "pml", "--pml-thickness", "6"});
+    const fdtd::TMz::Simulation sim = fdtd::drivers::make_simulation(options);
+    CHECK(sim.grid().nx() == 40);
+    CHECK(sim.grid().ny() == 30);
+    CHECK(sim.options().boundary == Boundary::Pml);
+    CHECK(sim.options().pml_thickness == 6);
+    CHECK(sim.options().courant == 0.5);
+    CHECK(sim.dt() == fdtd::TMz::courant_dt(sim.grid(), 0.5));
+    CHECK(sim.source_count() == 2);
+    CHECK(sim.probe_count() == 1);
+    CHECK(sim.step_count() == 0);
+
+    const fdtd::TMz::Simulation centred = fdtd::drivers::make_simulation(parse({"--nx", "16"}));
+    CHECK(centred.grid().ny() == 16);
+    CHECK(centred.source_count() == 1);
+    CHECK(centred.probe_count() == 0);
+
+    CHECK_THROWS_AS(fdtd::drivers::make_simulation(parse({"--nx", "8", "--probe", "9,1"})),
+                    std::invalid_argument);
+}
+
 // Verify that a small run writes its files and that the last snapshot agrees with the probe.
 TEST_CASE("Driver smoke run", "[unit][driver]")
 {
