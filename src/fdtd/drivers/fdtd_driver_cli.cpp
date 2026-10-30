@@ -151,13 +151,38 @@ namespace fdtd::drivers
             name << ".bin";
             return name.str();
         }
+    }
 
-        // Write the snapshot of a step and log it.
-        void write_fields(const std::filesystem::path &dir, std::size_t step,
-                          const TMz::Fields &fields, double dt, std::ostream &log)
-        {
-            const auto path = dir / snapshot_name(step);
-            TMz::write_snapshot(path, fields, step, dt);
+    // Write the snapshot of a step and log it.
+    void write_snapshot_file(const std::filesystem::path &dir, std::size_t step,
+                             const TMz::Fields &fields, double dt, std::ostream &log)
+    {
+        const auto path = dir / snapshot_name(step);
+        TMz::write_snapshot(path, fields, step, dt);
+        log << "wrote ";
+        log << path.string();
+        log << '\n';
+    }
+
+    // Write each probe's trace so far to probe_<k>.csv and log it.
+    void write_probe_files(const CliOptions &options, const TMz::Simulation &sim, std::ostream &log)
+    {
+        for (std::size_t k = 0; k < options.probes.size(); ++k) {
+            const ProbeSpec &probe = options.probes[k];
+            std::ostringstream name;
+            name << "probe_";
+            name << k;
+            name << ".csv";
+            const auto path = options.output / name.str();
+            std::ostringstream comment;
+            comment << "probe ";
+            comment << k;
+            comment << " at i=";
+            comment << probe.i;
+            comment << ", j=";
+            comment << probe.j;
+            comment << ", component Ez";
+            TMz::write_probe_csv(path, comment.str(), sim.probe_times(k), sim.probe_data(k));
             log << "wrote ";
             log << path.string();
             log << '\n';
@@ -299,35 +324,15 @@ namespace fdtd::drivers
         const std::size_t every = options.snapshot_every;
         if (every > 0) {
             const auto first = sim.snapshot();
-            write_fields(options.output, first.step, first.fields, sim.dt(), log);
+            write_snapshot_file(options.output, first.step, first.fields, sim.dt(), log);
             for (std::size_t step = every; step < options.steps; step += every) {
                 sim.add_snapshot(step);
             }
             sim.add_snapshot(options.steps);
         }
         sim.run(options.steps, [&](std::size_t step, const TMz::Fields &fields) {
-            write_fields(options.output, step, fields, sim.dt(), log);
+            write_snapshot_file(options.output, step, fields, sim.dt(), log);
         });
-
-        for (std::size_t k = 0; k < options.probes.size(); ++k) {
-            const ProbeSpec &probe = options.probes[k];
-            std::ostringstream name;
-            name << "probe_";
-            name << k;
-            name << ".csv";
-            const auto path = options.output / name.str();
-            std::ostringstream comment;
-            comment << "probe ";
-            comment << k;
-            comment << " at i=";
-            comment << probe.i;
-            comment << ", j=";
-            comment << probe.j;
-            comment << ", component Ez";
-            TMz::write_probe_csv(path, comment.str(), sim.probe_times(k), sim.probe_data(k));
-            log << "wrote ";
-            log << path.string();
-            log << '\n';
-        }
+        write_probe_files(options, sim, log);
     }
 }

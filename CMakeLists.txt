@@ -104,6 +104,14 @@ target_link_libraries(fdtd_driver_cli PUBLIC fdtd::fdtd PRIVATE fdtd_args fdtd_w
 add_executable(fdtd_cli src/fdtd_cli.cpp)
 target_link_libraries(fdtd_cli PRIVATE fdtd_driver_cli fdtd_warnings)
 
+# The interactive driver: a static library the tests link, and the fdtd_imgui program.
+if(FDTD_BUILD_IMGUI)
+    add_library(fdtd_driver_imgui STATIC src/fdtd/drivers/fdtd_driver_imgui.cpp)
+    target_link_libraries(fdtd_driver_imgui
+        PUBLIC fdtd_driver_cli
+        PRIVATE fdtd_imgui_deps fdtd_warnings)
+endif()
+
 # The benchmark: a static library the tests link, and the benchmark program.
 add_library(fdtd_benchmark STATIC src/fdtd/fdtd_benchmark.cpp)
 target_link_libraries(fdtd_benchmark PUBLIC fdtd::fdtd PRIVATE fdtd_args fdtd_warnings)

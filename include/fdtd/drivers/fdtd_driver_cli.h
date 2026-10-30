@@ -49,6 +49,9 @@ namespace fdtd
 
             /** Width of the Gaussian in time steps. */
             double width;
+
+            /** Pulses are equal when every field is. */
+            bool operator==(const PulseSpec &) const = default;
         };
 
         /** A probe cell given on the command line. */
@@ -59,6 +62,9 @@ namespace fdtd
 
             /** Row of the cell. */
             std::size_t j;
+
+            /** Probes are equal when every field is. */
+            bool operator==(const ProbeSpec &) const = default;
         };
 
         /** Settings of one driver run, each with a usable default. */
@@ -120,6 +126,9 @@ namespace fdtd
 
             /** Whether to print the version and stop. */
             bool version = false;
+
+            /** Settings are equal when every field is. */
+            bool operator==(const CliOptions &) const = default;
         };
 
         /**
@@ -156,6 +165,32 @@ namespace fdtd
          * @throws std::invalid_argument On settings the simulation rejects.
          */
         TMz::Simulation make_simulation(const CliOptions &options);
+
+        /**
+         * Write a snapshot of the fields to snapshot_<step>.bin, the step zero-padded to six
+         * digits, and log the path.
+         *
+         * @param dir Directory of the file, which must exist.
+         * @param step Steps run when the fields were taken.
+         * @param fields Fields to write.
+         * @param dt Time step in seconds.
+         * @param log Stream for the line naming the file.
+         * @throws std::runtime_error When the file cannot be written.
+         */
+        void write_snapshot_file(const std::filesystem::path &dir, std::size_t step,
+                                 const TMz::Fields &fields, double dt, std::ostream &log);
+
+        /**
+         * Write the trace so far of each probe of the options to probe_<k>.csv in their output
+         * directory, which must exist, and log the paths.
+         *
+         * @param options Settings of the run, whose probes are the simulation's, in order.
+         * @param sim Simulation made from the options.
+         * @param log Stream for the lines naming the files.
+         * @throws std::runtime_error When a file cannot be written.
+         */
+        void write_probe_files(const CliOptions &options, const TMz::Simulation &sim,
+                               std::ostream &log);
 
         /**
          * Run a simulation and write its probe CSV files and snapshots.

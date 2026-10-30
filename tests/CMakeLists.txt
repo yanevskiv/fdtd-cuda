@@ -53,6 +53,12 @@ target_compile_definitions(fdtd_tests PRIVATE
     FDTD_TEST_PROJECT_VERSION_MINOR=${PROJECT_VERSION_MINOR}
     FDTD_TEST_PROJECT_VERSION_PATCH=${PROJECT_VERSION_PATCH})
 
+# The interactive driver's tests, which open no window, when it is built.
+if(FDTD_BUILD_IMGUI)
+    target_sources(fdtd_tests PRIVATE test_fdtd_driver_imgui.cpp)
+    target_link_libraries(fdtd_tests PRIVATE fdtd_driver_imgui)
+endif()
+
 # Catch tags such as [unit] and [physics] become CTest labels. OpenMP threads sleep at a
 # barrier instead of spinning, since parallel tests share the cores.
 catch_discover_tests(fdtd_tests ADD_TAGS_AS_LABELS
