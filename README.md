@@ -83,6 +83,31 @@ The resulting animation is the following:
 
 </div>
 
+## Interactive program
+
+`fdtd_imgui` shows the simulation live in a Dear ImGui window: Ez in amber and cyan on the window's grey, the PML outlined, the pulses as circles and the probes as squares. The panel on the right plays, pauses and steps the run, edits the scene and rebuilds it with Apply, sets the colour limit, and saves the snapshot and probe traces. The probe traces are plotted under the field as they are recorded. It takes the options of `fdtd_cli` and runs on the serial or OpenMP backend.
+
+`make imgui` builds the `imgui` preset and opens the two-pulse scene above on the serial backend, and `IMGUI_ARGS` passes other options. Once built, it runs on its own:
+
+```sh
+ $ build/out/imgui/fdtd_imgui \
+    --nx 256                  \
+    --steps 400               \
+    --boundary pml            \
+    --backend openmp          \
+    --pulse 96,128            \
+    --pulse 160,128           \
+    --probe 128,200
+```
+
+<div align="center">
+
+![fdtd_imgui](docs/splash/fdtd_imgui.png)
+
+</div>
+
+It is built when CMake finds GLFW and OpenGL (see [Requirements](#requirements)); the `imgui` preset requires them.
+
 ## Using the library
 
 Install the library, the programs and the tools into `build/install/`:
@@ -166,6 +191,7 @@ build/out/bench/benchmark --nx 1024 --backend cuda --variant v1 --variant v4 --o
 | `release` | Release, gcc. |
 | `clang-debug`, `clang-release` | The same with clang. |
 | `cuda` | Debug, CUDA required, warnings as errors. |
+| `imgui` | Debug, `fdtd_imgui` required, warnings as errors. |
 | `ci-cpu` | Debug, CPU backends only, warnings as errors. |
 | `exact` | Release with no contracted multiply-adds, so every backend matches serial bit for bit. |
 | `bench`, `bench-double`, `bench-native` | Release for benchmarks, without tests or samples; in `double`; with `-march=native`. |
@@ -181,11 +207,13 @@ The project root, the build files and everything outside the other trees:
 .
 ├── cmake                      - CMake module directory
 │   ├── FdtdBackends.cmake     - OpenMP and CUDA detection
+│   ├── FdtdImgui.cmake        - GLFW and OpenGL detection, Dear ImGui and ImPlot
 │   ├── FdtdWarnings.cmake     - Compiler warning flags
 │   └── fdtdConfig.cmake.in    - Package config template
 ├── docs                       - Documentation directory
 │   └── splash                 - Banner and animation directory
 │       ├── fdtd-cuda.jpg      - Project banner
+│       ├── fdtd_imgui.png     - fdtd_imgui screenshot
 │       └── two_pulses.gif     - Two-pulse animation
 ├── CMakeLists.txt             - Build, install and package rules
 ├── CMakePresets.json          - Build presets
@@ -248,7 +276,8 @@ include
     │   ├── fdtd_tmz_simulation.h                      - Simulation header
     │   └── fdtd_tmz_waveform.h                        - Source waveform header
     ├── drivers                                        - Driver header directory (not installed)
-    │   └── fdtd_driver_cli.h                          - Command-line driver header
+    │   ├── fdtd_driver_cli.h                          - Command-line driver header
+    │   └── fdtd_driver_imgui.h                        - Interactive driver header
     ├── fdtd.h                                         - Public API header
     ├── fdtd_aligned_buffer.h                          - Aligned buffer header
     ├── fdtd_args.h                                    - Command-line parsing header (not installed)
@@ -260,7 +289,7 @@ include
 
 ### Source files
 
-`src/fdtd/` is laid out as `include/fdtd/`; `fdtd_cli.cpp` and `benchmark.cpp` are the programs:
+`src/fdtd/` is laid out as `include/fdtd/`; `fdtd_cli.cpp`, `fdtd_imgui.cpp` and `benchmark.cpp` are the programs:
 
 ```
 src
@@ -300,11 +329,13 @@ src
 │   │   ├── fdtd_tmz_simulation.cpp                   - Simulation source file
 │   │   └── fdtd_tmz_waveform.cpp                     - Source waveform source file
 │   ├── drivers                                       - Driver source directory
-│   │   └── fdtd_driver_cli.cpp                       - Command-line driver source file
+│   │   ├── fdtd_driver_cli.cpp                       - Command-line driver source file
+│   │   └── fdtd_driver_imgui.cpp                     - Interactive driver source file
 │   ├── fdtd_args.cpp                                 - Command-line parsing source file
 │   └── fdtd_benchmark.cpp                            - Benchmark program source file
 ├── benchmark.cpp                                     - Performance measurement program
-└── fdtd_cli.cpp                                      - Command-line simulation program
+├── fdtd_cli.cpp                                      - Command-line simulation program
+└── fdtd_imgui.cpp                                    - Interactive simulation program
 ```
 
 ### Tests
@@ -318,6 +349,7 @@ tests
 ├── test_fdtd_benchmark.cpp                   - Benchmark program tests
 ├── test_fdtd_constants.cpp                   - Physical constants tests
 ├── test_fdtd_driver_cli.cpp                  - Command-line driver tests
+├── test_fdtd_driver_imgui.cpp                - Interactive driver tests
 ├── test_fdtd_tmz_backend.cpp                 - Backend registry tests
 ├── test_fdtd_tmz_backend_cuda.cpp            - CUDA backend against serial tests
 ├── test_fdtd_tmz_backend_cuda_options.cpp    - CUDA settings and variant tests
@@ -378,7 +410,8 @@ build/install
 │   │   ├── sysinfo.sh                       - System information script
 │   │   └── tabulate_report.py               - Report table script
 │   ├── benchmark                            - Performance measurement executable
-│   └── fdtd_cli                             - Command-line simulation executable
+│   ├── fdtd_cli                             - Command-line simulation executable
+│   └── fdtd_imgui                           - Interactive simulation executable, when built
 ├── include                                  - Header directory
 │   └── fdtd                                 - FDTD header directory
 │       ├── TMz                              - 2D TMz simulation header directory
@@ -412,6 +445,7 @@ build/install
 - CMake 3.25 or newer, Ninja, and a C++20 compiler (GCC 11 or newer, or Clang).
 - For the CUDA backend: the CUDA Toolkit 12 with `nvcc` and an NVIDIA GPU.
 - For the OpenMP backend: a compiler with OpenMP, as GCC and Clang with `libomp`.
+- For `fdtd_imgui`: GLFW 3.3 or newer and OpenGL 3.3, as Debian's `libglfw3-dev` and `libgl-dev`. Dear ImGui and ImPlot are fetched by CMake.
 - Catch2 is fetched by CMake for the tests.
 
 The plot and report scripts use `numpy` and `matplotlib`:
