@@ -56,8 +56,11 @@ namespace fdtd
             bool operator==(const Rgba &) const = default;
         };
 
-        /** Colour of a zero field: the window background of ImGui's dark theme. */
-        inline constexpr Rgba ZERO_COLOUR = {.r = 15, .g = 15, .b = 15, .a = 255};
+        /**
+         * Colour of a zero field, and the window background, which the program sets from it: the
+         * grey of ImGui's dark theme, so a quiet field blends into the window.
+         */
+        inline constexpr Rgba ZERO_COLOUR = {.r = 46, .g = 46, .b = 46, .a = 255};
 
         /** Colour of a field at the positive limit: a warm amber. */
         inline constexpr Rgba POSITIVE_COLOUR = {.r = 255, .g = 176, .b = 32, .a = 255};

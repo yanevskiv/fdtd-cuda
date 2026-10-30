@@ -200,6 +200,7 @@ namespace fdtd::drivers
             if (size.y > space.y) {
                 size = {space.y * aspect, space.y};
             }
+            ImGui::SetCursorPosX(ImGui::GetCursorPosX() + (space.x - size.x) / 2);
             const ImVec2 origin = ImGui::GetCursorScreenPos();
             ImGui::Image(ImTextureRef(static_cast<ImTextureID>(texture)), size);
             draw_overlay(origin, size, options);
@@ -375,7 +376,7 @@ namespace fdtd::drivers
             edit_boundary(options);
             edit_backend(options);
             if (options.backend == TMz::BackendType::OpenMP) {
-                input_size("Threads (0: default)", options.threads);
+                input_size("Threads (0: auto)", options.threads);
             }
             ImGui::InputText("Variant", &options.variant);
             edit_pulses(options);
@@ -503,7 +504,7 @@ namespace fdtd::drivers
             return window;
         }
 
-        // Start ImGui and ImPlot on the window, in the dark theme.
+        // Start ImGui and ImPlot on the window, in the dark theme with the zero colour behind.
         void start_imgui(GLFWwindow *window)
         {
             IMGUI_CHECKVERSION();
@@ -511,6 +512,9 @@ namespace fdtd::drivers
             ImPlot::CreateContext();
             ImGui::GetIO().IniFilename = nullptr;
             ImGui::StyleColorsDark();
+            ImGui::GetStyle().Colors[ImGuiCol_WindowBg] =
+                ImVec4(float(ZERO_COLOUR.r) / 255, float(ZERO_COLOUR.g) / 255,
+                       float(ZERO_COLOUR.b) / 255, 1);
             ImGui_ImplGlfw_InitForOpenGL(window, true);
             ImGui_ImplOpenGL3_Init("#version 330 core");
         }
