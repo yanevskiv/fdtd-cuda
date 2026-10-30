@@ -14,7 +14,7 @@ add_executable(fdtd_tests
     test_fdtd_args.cpp
     test_fdtd_benchmark.cpp
     test_fdtd_constants.cpp
-    test_fdtd_driver.cpp
+    test_fdtd_driver_cli.cpp
     test_fdtd_tmz_backend.cpp
     test_fdtd_tmz_backend_cuda.cpp
     test_fdtd_tmz_backend_cuda_options.cpp
@@ -39,7 +39,7 @@ if(FDTD_WITH_CUDA)
         test_fdtd_tmz_backend_gpu_stream.cpp
         test_fdtd_tmz_backend_gpu_table.cpp)
 endif()
-target_link_libraries(fdtd_tests PRIVATE fdtd::fdtd fdtd_args fdtd_benchmark fdtd_driver fdtd_warnings Catch2::Catch2WithMain)
+target_link_libraries(fdtd_tests PRIVATE fdtd::fdtd fdtd_args fdtd_benchmark fdtd_driver_cli fdtd_warnings Catch2::Catch2WithMain)
 # The bound of the backend comparisons, in machine epsilons per step.
 set(FDTD_TEST_TOLERANCE 4 CACHE STRING "Bound of the backend comparisons in machine epsilons per step")
 # CUDA's bound is wider: nvcc fuses multiply-adds that the host rounds twice.

@@ -21,7 +21,7 @@
 
 #include "fdtd/TMz/fdtd_tmz_output.h"
 #include "fdtd/TMz/fdtd_tmz_simulation.h"
-#include "fdtd/fdtd_driver.h"
+#include "fdtd/drivers/fdtd_driver_cli.h"
 
 #include <cstddef>
 #include <filesystem>
@@ -32,17 +32,17 @@
 #include <string_view>
 #include <vector>
 
-using fdtd::DriverOptions;
-using fdtd::parse_driver_options;
+using fdtd::drivers::CliOptions;
+using fdtd::drivers::parse_cli_options;
 using fdtd::TMz::BackendType;
 using fdtd::TMz::Boundary;
 
 namespace
 {
     // Parse a list of arguments.
-    DriverOptions parse(std::vector<std::string_view> args)
+    CliOptions parse(std::vector<std::string_view> args)
     {
-        return parse_driver_options(args);
+        return parse_cli_options(args);
     }
 }
 
@@ -171,7 +171,7 @@ TEST_CASE("Driver smoke run", "[unit][driver]")
                           "--snapshot-every", "10", "--boundary", "pmc"});
     options.output = dir;
     std::ostringstream log;
-    fdtd::run_driver(options, log);
+    fdtd::drivers::run_cli(options, log);
 
     for (const char *name : {"snapshot_000000.bin", "snapshot_000010.bin", "snapshot_000020.bin",
                              "snapshot_000025.bin", "probe_0.csv"}) {
@@ -205,7 +205,7 @@ TEST_CASE("Driver smoke run with the PML", "[unit][driver]")
                           "--snapshot-every", "30", "--boundary", "pml", "--pml-thickness", "8"});
     options.output = dir;
     std::ostringstream log;
-    fdtd::run_driver(options, log);
+    fdtd::drivers::run_cli(options, log);
 
     CHECK(std::filesystem::exists(dir / "probe_0.csv"));
     const auto last = fdtd::TMz::read_snapshot(dir / "snapshot_000060.bin");
@@ -235,11 +235,11 @@ TEST_CASE("Driver smoke run on OpenMP", "[unit][driver][openmp]")
     auto options = parse({"--nx", "32", "--steps", "20", "--probe", "20,16"});
     options.output = dir / "serial";
     std::ostringstream log;
-    fdtd::run_driver(options, log);
+    fdtd::drivers::run_cli(options, log);
     options = parse({"--nx", "32", "--steps", "20", "--probe", "20,16", "--backend", "openmp",
                      "--threads", "2", "--variant", "v1"});
     options.output = dir / "openmp";
-    fdtd::run_driver(options, log);
+    fdtd::drivers::run_cli(options, log);
 
     CHECK(log.str().find("on openmp (v1, 2 threads)") != std::string::npos);
     std::ifstream serial(dir / "serial" / "probe_0.csv");
@@ -263,11 +263,11 @@ TEST_CASE("Driver smoke run on CUDA", "[unit][driver][cuda]")
     auto options = parse({"--nx", "32", "--steps", "20", "--probe", "20,16"});
     options.output = dir / "serial";
     std::ostringstream log;
-    fdtd::run_driver(options, log);
+    fdtd::drivers::run_cli(options, log);
     options = parse({"--nx", "32", "--steps", "20", "--probe", "20,16", "--backend", "cuda",
                      "--variant", "v4:16x16"});
     options.output = dir / "cuda";
-    fdtd::run_driver(options, log);
+    fdtd::drivers::run_cli(options, log);
 
     CHECK(log.str().find("on cuda (v4:16x16)") != std::string::npos);
     std::ifstream serial(dir / "serial" / "probe_0.csv");
@@ -294,14 +294,14 @@ TEST_CASE("Driver rejects bad PML settings", "[unit][driver]")
     auto reflection = parse({"--nx", "32", "--steps", "1", "--boundary", "pml", "--pml-thickness",
                              "4", "--pml-reflection", "2"});
     reflection.output = dir;
-    CHECK_THROWS_AS(fdtd::run_driver(reflection, log), std::invalid_argument);
+    CHECK_THROWS_AS(fdtd::drivers::run_cli(reflection, log), std::invalid_argument);
     auto inside = parse({"--nx", "32", "--steps", "1", "--boundary", "pml", "--pml-thickness", "4",
                          "--pulse", "2,16"});
     inside.output = dir;
-    CHECK_THROWS_AS(fdtd::run_driver(inside, log), std::invalid_argument);
+    CHECK_THROWS_AS(fdtd::drivers::run_cli(inside, log), std::invalid_argument);
     auto thick =
         parse({"--nx", "32", "--steps", "1", "--boundary", "pml", "--pml-thickness", "16"});
     thick.output = dir;
-    CHECK_THROWS_AS(fdtd::run_driver(thick, log), std::invalid_argument);
+    CHECK_THROWS_AS(fdtd::drivers::run_cli(thick, log), std::invalid_argument);
     std::filesystem::remove_all(dir);
 }

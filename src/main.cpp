@@ -18,7 +18,7 @@
  */
 
 // The driver and the version.
-#include "fdtd/fdtd_driver.h"
+#include "fdtd/drivers/fdtd_driver_cli.h"
 #include "fdtd/fdtd_version.h"
 
 // Standard library for streams and errors.
@@ -31,9 +31,9 @@
 int main(int argc, char **argv)
 {
     const std::vector<std::string_view> args(argv + 1, argv + argc);
-    fdtd::DriverOptions options;
+    fdtd::drivers::CliOptions options;
     try {
-        options = fdtd::parse_driver_options(args);
+        options = fdtd::drivers::parse_cli_options(args);
     } catch (const std::exception &error) {
         std::cerr << "fdtd: ";
         std::cerr << error.what();
@@ -41,7 +41,7 @@ int main(int argc, char **argv)
         return 2;
     }
     if (options.help) {
-        std::cout << fdtd::driver_usage("fdtd");
+        std::cout << fdtd::drivers::cli_usage("fdtd");
         return 0;
     }
     if (options.version) {
@@ -50,7 +50,7 @@ int main(int argc, char **argv)
         return 0;
     }
     try {
-        fdtd::run_driver(options, std::cout);
+        fdtd::drivers::run_cli(options, std::cout);
     } catch (const std::exception &error) {
         std::cerr << "fdtd: ";
         std::cerr << error.what();

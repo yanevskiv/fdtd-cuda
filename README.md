@@ -247,12 +247,13 @@ include
     │   ├── fdtd_tmz_output.h                          - Probe CSV and snapshot header
     │   ├── fdtd_tmz_simulation.h                      - Simulation header
     │   └── fdtd_tmz_waveform.h                        - Source waveform header
+    ├── drivers                                        - Driver header directory (not installed)
+    │   └── fdtd_driver_cli.h                          - Command-line driver header
     ├── fdtd.h                                         - Public API header
     ├── fdtd_aligned_buffer.h                          - Aligned buffer header
     ├── fdtd_args.h                                    - Command-line parsing header (not installed)
     ├── fdtd_benchmark.h                               - Benchmark program header (not installed)
     ├── fdtd_constants.h                               - Physical constants header
-    ├── fdtd_driver.h                                  - Driver program header (not installed)
     ├── fdtd_float.h                                   - Floating-point type header
     └── fdtd_version.h                                 - Version header
 ```
@@ -298,9 +299,10 @@ src
 │   │   ├── fdtd_tmz_output.cpp                       - Probe CSV and snapshot source file
 │   │   ├── fdtd_tmz_simulation.cpp                   - Simulation source file
 │   │   └── fdtd_tmz_waveform.cpp                     - Source waveform source file
+│   ├── drivers                                       - Driver source directory
+│   │   └── fdtd_driver_cli.cpp                       - Command-line driver source file
 │   ├── fdtd_args.cpp                                 - Command-line parsing source file
-│   ├── fdtd_benchmark.cpp                            - Benchmark program source file
-│   └── fdtd_driver.cpp                               - Driver program source file
+│   └── fdtd_benchmark.cpp                            - Benchmark program source file
 ├── benchmark.cpp                                     - Performance measurement program
 └── main.cpp                                          - Simulation program
 ```
@@ -315,7 +317,7 @@ tests
 ├── test_fdtd_args.cpp                        - Command-line parsing tests
 ├── test_fdtd_benchmark.cpp                   - Benchmark program tests
 ├── test_fdtd_constants.cpp                   - Physical constants tests
-├── test_fdtd_driver.cpp                      - Driver program tests
+├── test_fdtd_driver_cli.cpp                  - Command-line driver tests
 ├── test_fdtd_tmz_backend.cpp                 - Backend registry tests
 ├── test_fdtd_tmz_backend_cuda.cpp            - CUDA backend against serial tests
 ├── test_fdtd_tmz_backend_cuda_options.cpp    - CUDA settings and variant tests

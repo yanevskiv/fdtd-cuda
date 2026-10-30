@@ -18,7 +18,7 @@
  */
 
 // Function declarations.
-#include "fdtd/fdtd_driver.h"
+#include "fdtd/drivers/fdtd_driver_cli.h"
 
 // Shared argument parsing.
 #include "fdtd/fdtd_args.h"
@@ -34,14 +34,14 @@
 #include <stdexcept>
 #include <string>
 
-// Namespace for the fdtd library.
-namespace fdtd
+// Namespace for the drivers.
+namespace fdtd::drivers
 {
     // Helpers private to this file.
     namespace
     {
         // Parse I,J[,WIDTH] for a pulse.
-        DriverPulseSpec parse_pulse(std::string_view text)
+        PulseSpec parse_pulse(std::string_view text)
         {
             const auto fields = split_list_arg(text);
             if (fields.size() < 2 || fields.size() > 3) {
@@ -58,7 +58,7 @@ namespace fdtd
         }
 
         // Parse I,J for a probe.
-        DriverProbeSpec parse_probe(std::string_view text)
+        ProbeSpec parse_probe(std::string_view text)
         {
             const auto fields = split_list_arg(text);
             if (fields.size() != 2) {
@@ -74,7 +74,7 @@ namespace fdtd
         }
 
         // Describe the boundary for the log, with the PML thickness when it has one.
-        std::string describe_boundary(const DriverOptions &options)
+        std::string describe_boundary(const CliOptions &options)
         {
             switch (options.boundary) {
                 case TMz::Boundary::Pec:
@@ -93,7 +93,7 @@ namespace fdtd
         }
 
         // Apply one option and its value to the settings.
-        void apply(DriverOptions &options, std::string_view name, std::string_view value)
+        void apply(CliOptions &options, std::string_view name, std::string_view value)
         {
             if (name == "--nx") {
                 options.nx = parse_size_arg(name, value);
@@ -165,10 +165,10 @@ namespace fdtd
     }
 
     // Split the arguments, then set the flags and apply each option with its value.
-    DriverOptions parse_driver_options(std::span<const std::string_view> args)
+    CliOptions parse_cli_options(std::span<const std::string_view> args)
     {
         static constexpr std::string_view FLAGS[] = {"-h", "--help", "-v", "--version"};
-        DriverOptions options;
+        CliOptions options;
         for (const Argument &arg : split_arguments(args, FLAGS)) {
             if (arg.name == "-h" || arg.name == "--help") {
                 options.help = true;
@@ -190,7 +190,7 @@ namespace fdtd
     }
 
     // Build the usage text.
-    std::string driver_usage(std::string_view program)
+    std::string cli_usage(std::string_view program)
     {
         std::ostringstream usage;
         usage << "Usage: ";
@@ -234,7 +234,7 @@ namespace fdtd
     }
 
     // Build the simulation, run it, writing the snapshots as they come, then write the probes.
-    void run_driver(const DriverOptions &options, std::ostream &log)
+    void run_cli(const CliOptions &options, std::ostream &log)
     {
         TMz::Simulation::Options simOptions;
         simOptions.dx = FloatType(options.dx);
@@ -254,11 +254,11 @@ namespace fdtd
             sim.add_source(options.nx / 2, ny / 2, TMz::Component::Ez,
                            TMz::Gaussian::from_steps(sim.dt(), 30));
         }
-        for (const DriverPulseSpec &pulse : options.pulses) {
+        for (const PulseSpec &pulse : options.pulses) {
             sim.add_source(pulse.i, pulse.j, TMz::Component::Ez,
                            TMz::Gaussian::from_steps(sim.dt(), pulse.width));
         }
-        for (const DriverProbeSpec &probe : options.probes) {
+        for (const ProbeSpec &probe : options.probes) {
             sim.add_probe(probe.i, probe.j, TMz::Component::Ez);
         }
 
@@ -301,7 +301,7 @@ namespace fdtd
         });
 
         for (std::size_t k = 0; k < options.probes.size(); ++k) {
-            const DriverProbeSpec &probe = options.probes[k];
+            const ProbeSpec &probe = options.probes[k];
             std::ostringstream name;
             name << "probe_";
             name << k;
