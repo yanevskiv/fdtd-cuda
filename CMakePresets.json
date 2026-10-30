@@ -68,6 +68,16 @@
             }
         },
         {
+            "name": "imgui",
+            "displayName": "fdtd_imgui required (gcc, Debug), warnings as errors",
+            "inherits": ["base", "gcc"],
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "FDTD_BUILD_IMGUI": "ON",
+                "FDTD_WERROR": "ON"
+            }
+        },
+        {
             "name": "exact",
             "displayName": "Exact (gcc, Release, no contracted multiply-adds)",
             "inherits": ["base", "gcc"],
@@ -115,6 +125,7 @@
         { "name": "clang-release", "configurePreset": "clang-release" },
         { "name": "ci-cpu", "configurePreset": "ci-cpu" },
         { "name": "cuda", "configurePreset": "cuda" },
+        { "name": "imgui", "configurePreset": "imgui" },
         { "name": "exact", "configurePreset": "exact" },
         { "name": "bench", "configurePreset": "bench" },
         { "name": "bench-double", "configurePreset": "bench-double" },
@@ -134,6 +145,7 @@
         { "name": "clang-release", "inherits": "base", "configurePreset": "clang-release" },
         { "name": "ci-cpu", "inherits": "base", "configurePreset": "ci-cpu" },
         { "name": "cuda", "inherits": "base", "configurePreset": "cuda" },
+        { "name": "imgui", "inherits": "base", "configurePreset": "imgui" },
         { "name": "exact", "inherits": "base", "configurePreset": "exact" }
     ],
     "workflowPresets": [

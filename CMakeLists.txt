@@ -12,6 +12,7 @@ include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 include(FdtdWarnings)
 include(FdtdBackends)
+include(FdtdImgui)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -226,4 +227,4 @@ install(FILES
     ${PROJECT_BINARY_DIR}/fdtdConfigVersion.cmake
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/fdtd)
 
-message(STATUS "fdtd ${PROJECT_VERSION}: OpenMP=${FDTD_WITH_OPENMP} CUDA=${FDTD_WITH_CUDA} double=${FDTD_DOUBLE} exact=${FDTD_EXACT} tests=${FDTD_BUILD_TESTS}")
+message(STATUS "fdtd ${PROJECT_VERSION}: OpenMP=${FDTD_WITH_OPENMP} CUDA=${FDTD_WITH_CUDA} double=${FDTD_DOUBLE} exact=${FDTD_EXACT} imgui=${FDTD_BUILD_IMGUI} tests=${FDTD_BUILD_TESTS}")
