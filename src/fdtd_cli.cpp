@@ -35,13 +35,13 @@ int main(int argc, char **argv)
     try {
         options = fdtd::drivers::parse_cli_options(args);
     } catch (const std::exception &error) {
-        std::cerr << "fdtd: ";
+        std::cerr << "fdtd_cli: ";
         std::cerr << error.what();
-        std::cerr << "\nTry 'fdtd --help'.\n";
+        std::cerr << "\nTry 'fdtd_cli --help'.\n";
         return 2;
     }
     if (options.help) {
-        std::cout << fdtd::drivers::cli_usage("fdtd");
+        std::cout << fdtd::drivers::cli_usage("fdtd_cli");
         return 0;
     }
     if (options.version) {
@@ -52,7 +52,7 @@ int main(int argc, char **argv)
     try {
         fdtd::drivers::run_cli(options, std::cout);
     } catch (const std::exception &error) {
-        std::cerr << "fdtd: ";
+        std::cerr << "fdtd_cli: ";
         std::cerr << error.what();
         std::cerr << '\n';
         return 1;

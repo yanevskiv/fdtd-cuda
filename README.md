@@ -50,19 +50,19 @@ make test
 
 `make` is a thin wrapper over `CMakePresets.json`; `make test PRESET=release` picks another preset. The CUDA backend is built when `nvcc` is found and OpenMP when the compiler supports it; the tests of a backend are built only with it.
 
-Run a simulation with the `fdtd` driver. Here two Gaussian pulses spread out, cross, and leave through the PML. The driver writes each probe to `out/probe_<k>.csv` and Ez to `out/snapshot_<step>.bin`.
+Run a simulation with the `fdtd_cli` program. Here two Gaussian pulses spread out, cross, and leave through the PML. The driver writes each probe to `out/probe_<k>.csv` and Ez to `out/snapshot_<step>.bin`.
 
 ```sh
- $ build/out/debug/fdtd \
-    --nx 256            \
-    --ny 256            \
-    --steps 400         \
-    --boundary pml      \
-    --backend cuda      \
-    --pulse 96,128      \
-    --pulse 160,128     \
-    --probe 128,200     \
-    --snapshot-every 5  \
+ $ build/out/debug/fdtd_cli \
+    --nx 256                \
+    --ny 256                \
+    --steps 400             \
+    --boundary pml          \
+    --backend cuda          \
+    --pulse 96,128          \
+    --pulse 160,128         \
+    --probe 128,200         \
+    --snapshot-every 5      \
     --output out
 ```
 
@@ -260,7 +260,7 @@ include
 
 ### Source files
 
-`src/fdtd/` is laid out as `include/fdtd/`; `main.cpp` and `benchmark.cpp` are the programs:
+`src/fdtd/` is laid out as `include/fdtd/`; `fdtd_cli.cpp` and `benchmark.cpp` are the programs:
 
 ```
 src
@@ -304,7 +304,7 @@ src
 │   ├── fdtd_args.cpp                                 - Command-line parsing source file
 │   └── fdtd_benchmark.cpp                            - Benchmark program source file
 ├── benchmark.cpp                                     - Performance measurement program
-└── main.cpp                                          - Simulation program
+└── fdtd_cli.cpp                                      - Command-line simulation program
 ```
 
 ### Tests
@@ -378,7 +378,7 @@ build/install
 │   │   ├── sysinfo.sh                       - System information script
 │   │   └── tabulate_report.py               - Report table script
 │   ├── benchmark                            - Performance measurement executable
-│   └── fdtd                                 - Simulation executable
+│   └── fdtd_cli                             - Command-line simulation executable
 ├── include                                  - Header directory
 │   └── fdtd                                 - FDTD header directory
 │       ├── TMz                              - 2D TMz simulation header directory

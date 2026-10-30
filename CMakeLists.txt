@@ -96,12 +96,11 @@ endif()
 add_library(fdtd_args STATIC src/fdtd/fdtd_args.cpp)
 target_link_libraries(fdtd_args PUBLIC fdtd::fdtd PRIVATE fdtd_warnings)
 
-# The command-line driver: a static library the tests link, and the fdtd program.
+# The command-line driver: a static library the tests link, and the fdtd_cli program.
 add_library(fdtd_driver_cli STATIC src/fdtd/drivers/fdtd_driver_cli.cpp)
 target_link_libraries(fdtd_driver_cli PUBLIC fdtd::fdtd PRIVATE fdtd_args fdtd_warnings)
 
-add_executable(fdtd_cli src/main.cpp)
-set_target_properties(fdtd_cli PROPERTIES OUTPUT_NAME fdtd)
+add_executable(fdtd_cli src/fdtd_cli.cpp)
 target_link_libraries(fdtd_cli PRIVATE fdtd_driver_cli fdtd_warnings)
 
 # The benchmark: a static library the tests link, and the benchmark program.
