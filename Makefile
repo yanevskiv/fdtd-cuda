@@ -2,6 +2,7 @@
 
 PRESET ?= debug
 BENCH_PRESET ?= bench
+IMGUI_ARGS ?= --nx 256 --steps 400 --boundary pml --pulse 96,128 --pulse 160,128 --probe 128,200
 BENCH_DIR ?= $(lastword $(sort $(wildcard results/benchmarks/*)))
 PROFILE_DIR ?= $(lastword $(sort $(wildcard results/profiles/*)))
 REPORT_DIR ?= results/reports/$(shell date +%s%3N)
@@ -13,7 +14,7 @@ CLANG_FORMAT ?= .venv/bin/clang-format
 SOURCES = $(shell git ls-files --cached --others --exclude-standard 'include/*.h' 'include/*.cuh' 'src/*.h' 'src/*.cpp' 'src/*.cu' 'src/*.cuh' \
 	'tests/*.cpp' 'tests/*.h' 'samples/*.cpp')
 
-.PHONY: all configure build test install workflow bench bench-double profile report
+.PHONY: all configure build test install workflow imgui bench bench-double profile report
 .PHONY: lint lint-changed format format-tools clean
 
 all: build
@@ -32,6 +33,11 @@ install: build
 
 workflow:
 	cmake --workflow --preset $(PRESET)
+
+imgui:
+	cmake --preset imgui
+	cmake --build --preset imgui
+	build/out/imgui/fdtd_imgui $(IMGUI_ARGS)
 
 bench:
 	cmake --preset $(BENCH_PRESET)

@@ -74,6 +74,17 @@ add_test(NAME "fdtd_cli program runs"
 set_tests_properties("fdtd_cli program help" "fdtd_cli program rejects bad options" "fdtd_cli program runs"
     PROPERTIES LABELS "unit;driver")
 
+# The fdtd_imgui program up to the window: help, a bad option, and an option it refuses.
+if(FDTD_BUILD_IMGUI)
+    add_test(NAME "fdtd_imgui program help" COMMAND fdtd_imgui --help)
+    add_test(NAME "fdtd_imgui program rejects bad options" COMMAND fdtd_imgui --nx)
+    add_test(NAME "fdtd_imgui program refuses snapshots" COMMAND fdtd_imgui --snapshot-every 10)
+    set_tests_properties("fdtd_imgui program rejects bad options"
+        "fdtd_imgui program refuses snapshots" PROPERTIES WILL_FAIL TRUE)
+    set_tests_properties("fdtd_imgui program help" "fdtd_imgui program rejects bad options"
+        "fdtd_imgui program refuses snapshots" PROPERTIES LABELS "unit;imgui")
+endif()
+
 # The benchmark program end to end: a short run whose output has the CSV header and a row.
 set(bench_header
     "backend,variant,precision,threads,nx,ny,nsteps,repeat,seconds,checksum,bytes_per_step,flops_per_step")

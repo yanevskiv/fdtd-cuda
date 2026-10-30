@@ -110,6 +110,10 @@ if(FDTD_BUILD_IMGUI)
     target_link_libraries(fdtd_driver_imgui
         PUBLIC fdtd_driver_cli
         PRIVATE fdtd_imgui_deps fdtd_warnings)
+
+    add_executable(fdtd_imgui src/fdtd_imgui.cpp)
+    target_link_libraries(fdtd_imgui PRIVATE fdtd_driver_imgui fdtd_warnings)
+    install(TARGETS fdtd_imgui RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
 
 # The benchmark: a static library the tests link, and the benchmark program.
